@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin Leak Diagnostic &amp; Instant Ad Engine — Powered by Mia Cursor | OneTimeOps</title>
+<meta name="description" content="Free, zero-signup, 100% offline margin leak diagnostic and instant ad generator by OneTimeOps.">
+<style>
+:root{--bg:#05070C;--c:#38BDF8;--i:#818CF8;--g:#10B981;--a:#F59E0B;--r:#F43F5E;--tx:#E6EAF2;--mu:#8A94A8;--bd:rgba(255,255,255,.09);--gl:rgba(255,255,255,.04)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 500px at 12% -5%,rgba(56,189,248,.16),transparent 60%),radial-gradient(800px 500px at 95% 10%,rgba(129,140,248,.16),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(16,185,129,.10),transparent 60%)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(#000 0,transparent 85%);-webkit-mask-image:linear-gradient(#000 0,transparent 85%)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 60px}
+.top{position:sticky;top:0;z-index:50;background:rgba(5,7,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.top .in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.01em}.brand span{color:var(--c)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);cursor:pointer;user-select:none}
+.sw input{position:absolute;opacity:0}
+.sw i{width:38px;height:22px;border-radius:99px;background:#1b2233;border:1px solid var(--bd);position:relative;transition:.2s}
+.sw i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8A94A8;transition:.2s}
+.sw input:checked+i{background:rgba(56,189,248,.25);border-color:var(--c)}.sw input:checked+i:after{left:18px;background:var(--c)}
+.sw input:focus-visible+i{outline:2px solid var(--c);outline-offset:2px}
+.sw b{color:var(--tx);font-weight:600;min-width:28px}
+button,.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);padding:9px 14px;font-weight:600;text-decoration:none;display:inline-block;transition:.15s}
+button:hover,.btn:hover{border-color:var(--c);background:rgba(56,189,248,.1)}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.pri{background:linear-gradient(135deg,var(--c),var(--i));color:#04101c;border:0}.pri:hover{filter:brightness(1.1);background:linear-gradient(135deg,var(--c),var(--i))}
+.hero{padding:44px 0 22px}.hero h1{font-size:clamp(28px,5vw,50px);line-height:1.08;margin:12px 0;letter-spacing:-.03em;max-width:880px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--c),var(--i));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mu);max-width:720px;font-size:17px;margin:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.chip{font-size:12.5px;border:1px solid var(--bd);border-radius:99px;padding:4px 11px;color:var(--mu);background:var(--gl)}.chip b{color:var(--g)}
+.card{background:var(--gl);border:1px solid var(--bd);border-radius:20px;padding:22px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);scroll-margin-top:84px;transition:box-shadow .3s,border-color .3s}
+.card.hl,.hl{box-shadow:0 0 0 2px var(--c),0 0 40px rgba(56,189,248,.35)!important;border-color:var(--c)!important}
+h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}.sub{color:var(--mu);font-size:13.5px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:5fr 7fr;gap:16px;margin-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{padding:7px 12px;font-size:13px}.tabs button[aria-pressed=true]{background:rgba(56,189,248,.16);border-color:var(--c);color:var(--c)}
+.row{margin-bottom:14px}.row label{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin-bottom:6px}
+.row .ln{display:flex;gap:10px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--c);height:4px}
+input[type=number],input[type=text]{background:#0b101b;border:1px solid var(--bd);color:var(--tx);border-radius:9px;padding:8px 10px;font:inherit;font-variant-numeric:tabular-nums}
+input[type=number]{width:104px;text-align:right}input[type=text]{width:100%}
+.tg{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;cursor:pointer;font-size:13.5px;background:rgba(255,255,255,.02)}
+.tg input{margin-top:3px;accent-color:var(--r);width:16px;height:16px}.tg.on{border-color:rgba(244,63,94,.5);background:rgba(244,63,94,.07)}
+.tg small{display:block;color:var(--mu)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.kpi{border:1px solid var(--bd);border-radius:14px;padding:14px;background:rgba(0,0,0,.25)}.kpi small{color:var(--mu);font-size:12.5px}.kpi div{font-size:clamp(22px,3.4vw,32px);font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.kpi.g div{color:var(--g)}.kpi.r div{color:var(--r)}.kpi.c div{color:var(--c)}.kpi.i div{color:var(--i)}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12.5px;font-weight:700;border:1px solid}
+.bar{display:flex;height:26px;border-radius:9px;overflow:hidden;background:#0b101b;margin:16px 0 8px;border:1px solid var(--bd)}
+.bar span{height:100%;transition:width .5s}.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mu)}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.lk{margin-top:14px}.lk .it{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px;margin-bottom:9px}.lk .tr{grid-column:1/3;height:6px;border-radius:9px;background:#0b101b}.lk .tr i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--r));transition:width .5s}
+.dx{margin-top:14px;padding:14px;border-radius:14px;border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.07);font-size:14px}
+.ads{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}@media(max-width:900px){.ads{grid-template-columns:1fr}}
+.ad{border:1px solid var(--bd);border-radius:16px;padding:16px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;gap:10px}
+.ad h3{margin:0;font-size:13px;color:var(--c)}.ad pre{white-space:pre-wrap;word-wrap:break-word;font:inherit;margin:0;flex:1;font-size:14px}
+.ad button.ok{border-color:var(--g);color:var(--g)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.two{grid-template-columns:1fr}}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}@media(max-width:900px){.plans{grid-template-columns:1fr}}
+.plan{border:1px solid var(--bd);border-radius:16px;padding:18px;background:rgba(0,0,0,.28)}.plan.best{border-color:var(--i);box-shadow:0 0 30px rgba(129,140,248,.18)}
+.plan .p{font-size:30px;font-weight:800;letter-spacing:-.02em}.plan ul{padding-left:18px;color:var(--mu);font-size:13.5px;margin:8px 0 14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.focus{margin-top:16px;padding:14px;border:1px solid rgba(16,185,129,.4);border-radius:14px;background:rgba(16,185,129,.07);font-size:14px}
+footer{color:var(--mu);font-size:12.5px;margin-top:26px;text-align:center}
+#mia{position:fixed;left:0;top:0;z-index:100;pointer-events:none;transform:translate(-100px,-100px);transition:transform .85s cubic-bezier(.22,.8,.25,1);display:none}
+#mia.on{display:block}#mia svg{filter:drop-shadow(0 0 8px #38BDF8);display:block}
+#mia .pill{position:absolute;left:22px;top:18px;white-space:nowrap;background:rgba(5,7,12,.9);border:1px solid var(--c);color:var(--c);font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;opacity:0;transition:opacity .3s;box-shadow:0 0 18px rgba(56,189,248,.3)}
+#mia .pill.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}#mia{transition:none}}
+@media print{body{background:#fff;color:#000}body:before,body:after,.top,#mia,.noprint{display:none!important}.card,.kpi,.ad,.plan{background:#fff!important;border:1px solid #999!important;backdrop-filter:none;color:#000;break-inside:avoid}.hero h1 em{color:#000;background:none}.sub,.mu,.chip,.lg,.hero p,.plan ul,.kpi small{color:#333!important}.kpi div{color:#000!important}.grid,.ads,.plans{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="top noprint"><div class="in">
+  <div class="brand">OneTime<span>Ops</span> · Margin Leak Diagnostic</div>
+  <div class="ctl">
+    <label class="sw"><input type="checkbox" id="miaSw"><i></i>Mia Cursor: <b id="miaTxt">OFF</b></label>
+    <button id="tourBtn" class="pri">Play Mia Auto-Tour</button>
+  </div>
+</div></div>
+
+<div id="mia" aria-hidden="true">
+  <svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 2l17 8-7 2.2L10.5 20z" fill="#38BDF8" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+  <div class="pill" id="miaPill">Mia Cursor</div>
+</div>
+
+<div class="wrap">
+<header class="hero">
+  <span class="chip"><b>Free</b> · no signup · 100% offline in your browser</span>
+  <h1>Margin Leak Diagnostic &amp; Instant Ad Engine — <em>Powered by Mia Cursor</em></h1>
+  <p>Enter your numbers, see where profit leaks out each month, and get three copy-ready ads built from your own data. Nothing leaves this page.</p>
+  <div class="chips"><span class="chip">One-time payment tools</span><span class="chip">Zero monthly SaaS fees</span><span class="chip">Works offline</span></div>
+</header>
+
+<div class="grid">
+  <section class="card" id="sec-inputs">
+    <h2>1 · Your numbers</h2>
+    <p class="sub">Pick an industry to load realistic defaults, then adjust.</p>
+    <div class="tabs" id="tabs" role="group" aria-label="Industry"></div>
+    <div id="inputs"></div>
+    <h2 style="font-size:16px;margin-top:20px">Friction that drains margin</h2>
+    <p class="sub">Switch on what applies to you.</p>
+    <div id="toggles"></div>
+  </section>
+
+  <section class="card" id="sec-telemetry">
+    <h2>2 · Leak telemetry</h2>
+    <p class="sub" id="scLbl">Live from your inputs. Profit is after delivery costs and ad spend.</p>
+    <div class="kpis">
+      <div class="kpi g"><small>Current net profit</small><div id="mProfit">€0</div></div>
+      <div class="kpi c"><small>Net margin</small><div id="mMargin">0%</div></div>
+      <div class="kpi r"><small>Monthly margin leak</small><div id="mLeak">€0</div></div>
+      <div class="kpi i"><small>Recoverable profit per year (70%)</small><div id="mAnnual">€0</div></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="badge" id="badge">—</span><span class="sub" style="margin:0" id="gap"></span></div>
+    <div class="bar" id="bar" role="img" aria-label="Revenue breakdown"></div>
+    <div class="lg"><span><i style="background:#6366f1"></i>Delivery costs</span><span><i style="background:#38BDF8"></i>Ad spend</span><span><i style="background:#F43F5E"></i>Hidden leak</span><span><i style="background:#10B981"></i>Net profit</span></div>
+    <div class="lk" id="lk"></div>
+    <div class="dx" id="dx"></div>
+    <div class="acts noprint"><button id="scBtn">Run recovery scenario</button></div>
+  </section>
+</div>
+
+<section class="card" id="sec-ads" style="margin-top:16px">
+  <h2>3 · Instant ads &amp; outreach</h2>
+  <p class="sub">Three drafts using your real numbers and selected industry. Edit freely before you post.</p>
+  <div class="two">
+    <div><div class="tabs" id="angles" role="group" aria-label="Angle"></div></div>
+    <div class="two"><input type="text" id="niche" placeholder="Niche (e.g. roofing contractors)" aria-label="Niche"><input type="text" id="offer" placeholder="Offer (e.g. free 15-min margin audit)" aria-label="Offer"></div>
+  </div>
+  <div class="ads" id="ads"></div>
+</section>
+
+<section class="card" id="sec-shop" style="margin-top:16px">
+  <h2>4 · Fix it with OneTimeOps</h2>
+  <p class="sub">This free diagnostic shows the leak. The OneTimeOps tools plug it. One payment, 100% offline browser execution, no monthly fees.</p>
+  <div class="focus" id="focus"></div>
+  <div class="plans">
+    <div class="plan"><h3 style="margin:0">Single tools</h3><div class="p">€19–€39</div><ul><li>Pick the one tool for your biggest leak</li><li>One-time payment</li><li>Runs offline in your browser</li></ul><a class="btn" href="https://payhip.com/OneTimeOps" target="_blank" rel="noopener">Browse single tools</a></div>
+    <div class="plan best"><h3 style="margin:0;color:var(--i)">Complete Suite</h3><div class="p">€79</div><ul><li>Every tool in one bundle</li><li>Covers pricing, scope, quoting and follow-up</li><li>Zero monthly SaaS fees</li></ul><a class="btn pri" href="https://payhip.com/OneTimeOps" target="_blank" rel="noopener">Get the Complete Suite</a></div>
+    <div class="plan"><h3 style="margin:0">12-tool catalog</h3><div class="p">All in one shop</div><ul><li>See every OneTimeOps tool</li><li>Free calculator also available</li><li>Pay once, keep it</li></ul><a class="btn" href="https://payhip.com/OneTimeOps" target="_blank" rel="noopener">Open the catalog</a></div>
+  </div>
+  <div class="acts noprint">
+    <a class="btn pri" href="https://payhip.com/OneTimeOps" target="_blank" rel="noopener">Visit the OneTimeOps shop</a>
+    <a class="btn" href="https://evolysium.github.io/Margin-Leak-Calculator-Instant-Ad-Generator/" target="_blank" rel="noopener">Free Margin Leak Calculator</a>
+    <button id="dlBtn">Download summary (.txt)</button>
+    <button id="prBtn">Print / Save PDF</button>
+  </div>
+</section>
+<footer>Estimates come from an indicative model, not accounting or financial advice. Your data stays in this browser tab. © OneTimeOps</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},CAL="https://evolysium.github.io/Margin-Leak-Calculator-Instant-Ad-Generator/",SHOP="https://payhip.com/OneTimeOps";
+var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var FR=["scope","slow","ads","quote"];
+var FIX={
+ scope:["Unbilled scope creep","price every change in writing before work starts and invoice it the same week","change-order and scope-protection tools"],
+ slow:["Slow lead response","answer every enquiry within minutes with a ready quote path, because speed wins the deal","instant-quote and follow-up tools"],
+ ads:["Wasted ad spend","qualify with price ranges up front and cut campaigns that never reach a booked call","pricing-calculator lead filters"],
+ quote:["Manual quoting","replace spreadsheet quoting with a repeatable calculator and proposal template","pricing-calculator and proposal tools"]};
+var IND={
+ construction:{name:"Construction",aud:"contractors and builders",d:{rev:85000,cogs:55000,ad:2500,deal:14000,tgt:18},f:{scope:.06,slow:.03,ads:.28,quote:4},
+  lab:{scope:["Unbilled scope creep / change orders","Verbal add-ons that never reach an invoice"],slow:["Slow lead response","Quotes sent days after the site visit"],ads:["Wasted ad spend","Tyre-kickers and out-of-area enquiries"],quote:["Manual quoting","Hand-built estimates for every job"]},
+  offer:"a free margin audit for your next job",hook:"Every while-you-are-here add-on is margin you never invoiced."},
+ realestate:{name:"Real Estate",aud:"agents and brokerages",d:{rev:48000,cogs:14000,ad:3500,deal:9000,tgt:30},f:{scope:.015,slow:.05,ads:.30,quote:1.5},
+  lab:{scope:["Unbilled extras / free services","Free valuations, staging and admin you never charge for"],slow:["Slow lead response","Portal leads answered hours late"],ads:["Wasted ad spend","Paid leads that never book a viewing"],quote:["Manual quoting","Hand-built fee proposals and CMAs"]},
+  offer:"a free lead-to-listing profit check",hook:"The agent who replies first usually wins the listing."},
+ agencies:{name:"Agencies",aud:"agencies and freelancers",d:{rev:38000,cogs:19000,ad:1800,deal:4500,tgt:25},f:{scope:.08,slow:.025,ads:.25,quote:3},
+  lab:{scope:["Unbilled scope creep / extra revisions","Just one more round of changes"],slow:["Slow lead response","Proposals that sit in the drafts folder"],ads:["Wasted ad spend","Leads that only want a cheaper quote"],quote:["Manual quoting","Rebuilding every proposal from scratch"]},
+  offer:"a free scope and margin review",hook:"Unlimited revisions are a pricing decision you did not make on purpose."},
+ b2b:{name:"General B2B",aud:"B2B service businesses",d:{rev:62000,cogs:33000,ad:3000,deal:7500,tgt:22},f:{scope:.04,slow:.035,ads:.27,quote:2.5},
+  lab:{scope:["Unbilled scope creep / change requests","Extra work delivered under the original price"],slow:["Slow lead response","Enquiries waiting for a manual reply"],ads:["Wasted ad spend","Clicks that never turn into pipeline"],quote:["Manual quoting","Custom quotes built by hand every time"]},
+  offer:"a free margin leak diagnostic",hook:"Small leaks in four places add up to one big profit gap."}};
+var INP=[["rev","Monthly revenue","€",0,500000,500],["cogs","Direct delivery / COGS","€",0,400000,500],["ad","Monthly ad spend","€",0,50000,50],["deal","Average deal / project value","€",100,100000,100],["tgt","Target net margin","%",0,60,1]];
+var ANG=[["direct","High-ROI Direct"],["leak","Leak Fix Hook"],["auth","B2B Authority"]];
+var s={ind:"construction",fr:{scope:1,slow:1,ads:1,quote:1},sc:false,angle:"direct",rev:0,cogs:0,ad:0,deal:0,tgt:0};
+var money=function(v){return (v<0?"-":"")+"€"+Math.round(Math.abs(v)).toLocaleString("en-IE")};
+var num=function(v){return Math.round(Math.abs(v)).toLocaleString("en-IE")};
+var pct=function(v){return v.toFixed(1)+"%"};
+function load(k){s.ind=k;var d=IND[k].d;for(var x in d)s[x]=d[x]}
+load("construction");
+
+/* ---------- counters ---------- */
+var C={},raf=0;
+function setC(id,v,f,snap){var c=C[id];if(!c){c=C[id]={cur:v,to:v,f:f,el:$("#"+id)}}c.to=v;c.f=f;if(snap||RM)c.cur=v;paint(c);kick()}
+function paint(c){c.el.textContent=c.f(c.cur)}
+function kick(){if(!raf)raf=requestAnimationFrame(step)}
+function step(){raf=0;var more=false;for(var k in C){var c=C[k],d=c.to-c.cur;if(Math.abs(d)>.01){c.cur+=d*.18;more=true}else c.cur=c.to;paint(c)}if(more)kick()}
+
+/* ---------- calc ---------- */
+function calc(){
+ var I=IND[s.ind],f=I.f,gm=Math.max(.2,(s.rev-s.cogs)/Math.max(s.rev,1)),deals=s.rev/Math.max(s.deal,1);
+ var L={scope:s.fr.scope?s.rev*f.scope:0,slow:s.fr.slow?s.rev*f.slow*gm:0,ads:s.fr.ads?s.ad*f.ads:0,quote:s.fr.quote?deals*f.quote*45:0};
+ var leak=L.scope+L.slow+L.ads+L.quote,base=s.rev-s.cogs-s.ad,r=s.sc?.7:0,profit=base+leak*r,margin=s.rev>0?profit/s.rev*100:0;
+ var baseM=s.rev>0?base/s.rev*100:0;
+ var top=null;FR.forEach(function(k){if(L[k]>0&&(!top||L[k]>L[top]))top=k});
+ return{I:I,L:L,leak:leak,leakShown:leak*(1-r),base:base,profit:profit,margin:margin,baseM:baseM,annual:leak*12*.7,top:top,gap:Math.max(0,s.tgt/100*s.rev-base)};
+}
+var lastCalc=null;
+
+/* ---------- build UI ---------- */
+function buildTabs(){var t=$("#tabs");t.innerHTML="";Object.keys(IND).forEach(function(k){var b=document.createElement("button");b.textContent=IND[k].name;b.setAttribute("aria-pressed",k===s.ind);b.onclick=function(){if(k===s.ind)return;load(k);s.sc=false;buildTabs();buildInputs();buildToggles();render(false);react("sec-telemetry","Mia Cursor • Re-auditing "+IND[k].name)};t.appendChild(b)});
+ var a=$("#angles");a.innerHTML="";ANG.forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.setAttribute("aria-pressed",x[0]===s.angle);b.onclick=function(){s.angle=x[0];buildTabs();ads()};a.appendChild(b)})}
+function buildInputs(){var box=$("#inputs");box.innerHTML="";INP.forEach(function(p){
+ var k=p[0],row=document.createElement("div");row.className="row";
+ row.innerHTML='<label for="n_'+k+'"><span>'+p[1]+'</span><span>'+p[2]+'</span></label><div class="ln"><input type="range" id="r_'+k+'" min="'+p[3]+'" max="'+p[4]+'" step="'+p[5]+'" aria-label="'+p[1]+' slider"><input type="number" id="n_'+k+'" min="'+p[3]+'" step="'+p[5]+'"></div>';
+ box.appendChild(row);var r=row.querySelector("[type=range]"),n=row.querySelector("[type=number]");r.value=n.value=s[k];
+ r.oninput=function(){s[k]=+r.value;n.value=r.value;s.sc=false;render(false)};
+ n.oninput=function(){var v=Math.max(0,+n.value||0);s[k]=v;r.value=v;s.sc=false;render(false)}})}
+function buildToggles(){var box=$("#toggles");box.innerHTML="";var I=IND[s.ind];FR.forEach(function(k){
+ var l=document.createElement("label");l.className="tg"+(s.fr[k]?" on":"");
+ l.innerHTML='<input type="checkbox"'+(s.fr[k]?" checked":"")+'><span>'+I.lab[k][0]+'<small>'+I.lab[k][1]+'</small></span>';
+ l.querySelector("input").onchange=function(e){s.fr[k]=e.target.checked?1:0;l.classList.toggle("on",!!s.fr[k]);s.sc=false;render(false)};box.appendChild(l)})}
+
+/* ---------- render ---------- */
+function render(snap){
+ var c=calc();lastCalc=c;
+ setC("mProfit",c.profit,money,snap);setC("mMargin",c.margin,pct,snap);setC("mLeak",c.leakShown,money,snap);setC("mAnnual",c.annual,money,snap);
+ var b=$("#badge"),st,col;
+ if(c.profit<0||c.margin<s.tgt*.7){st="Critical";col="#F43F5E"}else if(c.margin<s.tgt){st="Watch";col="#F59E0B"}else{st="Healthy";col="#10B981"}
+ b.textContent=st+" · target "+s.tgt+"%";b.style.color=col;b.style.borderColor=col;b.style.background=col+"1f";
+ $("#gap").textContent=c.gap>0&&!s.sc?"Gap to target: "+money(c.gap)+"/mo":(s.sc?"Scenario applied: 70% of the leak recovered":"Target margin reached");
+ $("#scLbl").textContent=s.sc?"Scenario view: 70% of the leak recovered. Baseline profit was "+money(c.base)+" ("+pct(c.baseM)+").":"Live from your inputs. Profit is after delivery costs and ad spend.";
+ $("#scBtn").textContent=s.sc?"Back to current numbers":"Run recovery scenario";
+ /* bar */
+ var tot=s.cogs+s.ad,r=s.sc?.7:0,rec=c.leak*r,cN=tot>0?s.cogs-rec*s.cogs/tot:s.cogs,aN=tot>0?s.ad-rec*s.ad/tot:s.ad;cN=Math.max(0,cN);aN=Math.max(0,aN);
+ var cs=cN+aN,li=Math.min(c.leakShown,cs),cS=cs>0?cN-li*cN/cs:0,aS=cs>0?aN-li*aN/cs:0,pr=Math.max(0,c.profit),sum=cS+aS+li+pr||1;
+ $("#bar").innerHTML=[[cS,"#6366f1","Delivery costs"],[aS,"#38BDF8","Ad spend"],[li,"#F43F5E","Hidden leak"],[pr,"#10B981","Net profit"]].map(function(x){return'<span style="width:'+(x[0]/sum*100).toFixed(2)+'%;background:'+x[1]+'" title="'+x[2]+'"></span>'}).join("");
+ /* breakdown */
+ var rows=FR.filter(function(k){return c.L[k]>0}).sort(function(a,b){return c.L[b]-c.L[a]}),mx=rows.length?c.L[rows[0]]:1;
+ $("#lk").innerHTML=rows.map(function(k){return'<div class="it"><span>'+c.I.lab[k][0]+'</span><b>'+money(c.L[k])+'/mo</b><div class="tr"><i style="width:'+(c.L[k]/mx*100).toFixed(0)+'%"></i></div></div>'}).join("")||'<p class="sub">No friction switched on.</p>';
+ var dx;if(!c.top)dx="No friction toggles are active. Switch on the ones that apply to see where margin leaks.";
+ else{var F=FIX[c.top];dx="<b>Root cause:</b> "+F[0]+" is your biggest leak at "+money(c.L[c.top])+"/mo ("+Math.round(c.L[c.top]/c.leak*100)+"% of the total). <b>Fix:</b> "+F[1]+". <b>Best-fit tools:</b> "+F[2]+". "+c.I.hook}
+ $("#dx").innerHTML=dx;
+ $("#focus").innerHTML="<b>Recommended focus for "+c.I.name+":</b> "+(c.top?FIX[c.top][2]:"start with the pricing calculator")+", then add the rest of the Complete Suite as your margin grows. Your model shows "+money(c.annual)+"/yr recoverable, so a €19–€79 one-time tool pays back quickly.";
+ ads();
+}
+
+/* ---------- ads ---------- */
+function ads(){
+ var c=lastCalc||calc(),I=c.I,n=$("#niche").value.trim()||I.aud,o=$("#offer").value.trim()||I.offer;
+ var top=c.top?FIX[c.top][0].toLowerCase():"unbilled work and slow follow-up",L=num(c.leak),A=num(c.annual),M=c.baseM.toFixed(1),T=s.tgt,AD=num(s.ad),R=num(s.rev),D=num(s.deal);
+ var cap=o.charAt(0).toUpperCase()+o.slice(1);
+ var T3={
+ direct:[
+  ["Meta / Instagram ad","Calling "+n+": you spend €"+AD+"/mo on ads, and our model says about €"+L+"/mo leaks out before it becomes profit.\nYour net margin is "+M+"% against a "+T+"% target. Fixing "+top+" alone is worth roughly €"+A+"/yr.\n"+cap+". Run the free diagnostic offline in 60 seconds: "+CAL],
+  ["LinkedIn / DM outreach","Hi there, quick one. For "+n+" doing around €"+R+"/mo, the usual leak is "+top+". On numbers like yours that is about €"+L+"/mo.\nI built a free offline diagnostic, no signup: "+CAL+"\nWant me to walk you through your result?"],
+  ["Short email","Subject: About €"+L+"/month you may not be keeping\n\nHi,\n\nAt a €"+D+" average deal, small leaks hurt fast. The diagnostic below shows where your margin goes and what to fix first. "+cap+".\n\n"+CAL]],
+ leak:[
+  ["Meta / Instagram ad",I.hook+"\nFor "+n+", "+top+" can cost €"+L+" every month, about €"+A+" a year you could recover.\nFind your leak free, no signup: "+CAL],
+  ["LinkedIn / DM outreach","Most "+n+" do not have a revenue problem. They have a leak problem. A "+M+"% margin on €"+R+"/mo leaves a lot on the table when "+top+" goes unchecked.\nTry the free diagnostic: "+CAL],
+  ["Short email","Subject: Your biggest margin leak (estimate)\n\nHi,\n\nI ran typical numbers for "+n+": "+top+" is likely your largest leak, around €"+L+"/mo. "+cap+" if you want a second pair of eyes.\n\n"+CAL]],
+ auth:[
+  ["Meta / Instagram ad","Margin leaks are rarely one big mistake. For "+n+", they are four small ones: scope, speed, ads and quoting.\nTogether they can cost €"+L+"/mo in our model. Benchmark yourself free and offline: "+CAL],
+  ["LinkedIn / DM outreach","Sharing a framework for "+n+": audit four leaks (scope creep, slow response, wasted ads, manual quoting) before you chase more revenue. The free diagnostic does it in a minute: "+CAL+"\nHappy to compare notes."],
+  ["Short email","Subject: A four-leak margin audit for "+n+"\n\nHi,\n\nBefore adding revenue, check what you keep. Our model puts a typical leak at €"+L+"/mo for a business like yours, mostly "+top+". The tools that fix it are one-time purchases from €19: "+SHOP+"\n\n"+CAL]]};
+ var box=$("#ads");box.innerHTML="";T3[s.angle].forEach(function(x){
+  var d=document.createElement("div");d.className="ad";d.innerHTML="<h3></h3><pre></pre><button type='button'>Copy</button>";
+  d.querySelector("h3").textContent=x[0];d.querySelector("pre").textContent=x[1];
+  var b=d.querySelector("button");b.onclick=function(){copy(x[1],function(){b.textContent="Copied ✓";b.classList.add("ok");react(b,"Mia Cursor • Ad copied");setTimeout(function(){b.textContent="Copy";b.classList.remove("ok")},1800)})};
+  box.appendChild(d)})}
+function copy(t,cb){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(cb,function(){fb()})}else fb();
+ function fb(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a);cb()}}
+
+/* ---------- export ---------- */
+function summary(){var c=lastCalc||calc(),l=[];
+ l.push("MARGIN LEAK DIAGNOSTIC — OneTimeOps","Industry: "+c.I.name,"Generated: "+new Date().toLocaleDateString("en-GB"),"");
+ l.push("Monthly revenue: "+money(s.rev),"Direct delivery / COGS: "+money(s.cogs),"Monthly ad spend: "+money(s.ad),"Average deal value: "+money(s.deal),"Target net margin: "+s.tgt+"%","");
+ l.push("Current net profit: "+money(c.base)+" ("+pct(c.baseM)+")","Monthly margin leak: "+money(c.leak),"Annualized recoverable profit (70%): "+money(c.annual),"");
+ l.push("Leak breakdown:");FR.forEach(function(k){l.push(" - "+c.I.lab[k][0]+": "+money(c.L[k])+"/mo"+(s.fr[k]?"":" (off)"))});
+ if(c.top)l.push("","Root cause: "+FIX[c.top][0]+". Fix: "+FIX[c.top][1]+".","Best-fit tools: "+FIX[c.top][2]+".");
+ l.push("","Next steps","OneTimeOps shop (single tools €19–€39, Complete Suite €79): "+SHOP,"Free calculator: "+CAL,"","Estimates only. Not financial advice.");return l.join("\n")}
+$("#dlBtn").onclick=function(){var b=new Blob([summary()],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="margin-leak-summary.txt";document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href)},500)};
+$("#prBtn").onclick=function(){window.print()};
+$("#scBtn").onclick=function(){s.sc=!s.sc;render(false);react("sec-telemetry",s.sc?"Mia Cursor • Running recovery scenario":"Mia Cursor • Back to baseline")};
+$("#niche").oninput=$("#offer").oninput=ads;
+
+/* ---------- Mia Cursor ---------- */
+var mia={on:false,tok:0,run:false},cur=$("#mia"),pill=$("#miaPill"),ptm=0;
+var wait=function(ms){return new Promise(function(r){setTimeout(r,RM?Math.min(ms,80):ms)})};
+function say(t){pill.textContent=t;pill.classList.add("show");clearTimeout(ptm);ptm=setTimeout(function(){pill.classList.remove("show")},2600)}
+function pos(el){var e=el.querySelector&&el.querySelector("h2")||el,r=e.getBoundingClientRect();return[Math.min(Math.max(r.left+Math.min(r.width/2,160),10),innerWidth-30),Math.min(Math.max(r.top+Math.min(r.height/2,24),70),innerHeight-50)]}
+async function glide(el,label,scroll){
+ if(!mia.on)return;if(typeof el==="string")el=document.getElementById(el);
+ if(scroll){el.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});await wait(750)}
+ var p=pos(el);cur.style.transform="translate("+p[0]+"px,"+p[1]+"px)";say(label);
+ var h=el.classList.contains("card")?el:el;h.classList.add("hl");setTimeout(function(){h.classList.remove("hl")},1800)}
+function react(el,label){if(mia.on&&!mia.run)glide(el,label,false)}
+function setMia(on){mia.on=on;$("#miaSw").checked=on;$("#miaTxt").textContent=on?"ON":"OFF";cur.classList.toggle("on",on);
+ if(on){cur.style.transform="translate("+(innerWidth-120)+"px,90px)";setTimeout(function(){glide("sec-inputs","Mia Cursor • Ready to audit",false)},60)}else stopTour()}
+function stopTour(){mia.tok++;mia.run=false;$("#tourBtn").textContent="Play Mia Auto-Tour"}
+async function tour(){
+ if(mia.run){stopTour();return}
+ if(!mia.on)setMia(true);
+ var t=++mia.tok;mia.run=true;$("#tourBtn").textContent="Stop tour";
+ var st=[["sec-inputs","Mia Cursor • Auditing margin"],["sec-telemetry","Mia Cursor • Reading leak telemetry"],["sec-ads","Mia Cursor • Crafting ad copy"],["sec-shop","Mia Cursor • Matching OneTimeOps tool"]];
+ for(var i=0;i<st.length;i++){if(t!==mia.tok)return;await glide(st[i][0],st[i][1],true);await wait(2600)}
+ if(t===mia.tok){mia.run=false;$("#tourBtn").textContent="Play Mia Auto-Tour";say("Mia Cursor • Tour complete. You are in control.")}}
+$("#miaSw").onchange=function(e){setMia(e.target.checked)};
+$("#tourBtn").onclick=tour;
+["wheel","touchstart","pointerdown","keydown"].forEach(function(ev){addEventListener(ev,function(e){if(mia.run&&!(e.target.closest&&e.target.closest("#tourBtn"))){stopTour();say("Mia Cursor • You have the controls")}},{passive:true})});
+
+buildTabs();buildInputs();buildToggles();render(true);
+})();
+</script>
+</body>
+</html>
